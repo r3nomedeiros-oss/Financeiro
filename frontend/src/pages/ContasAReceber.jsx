@@ -16,7 +16,7 @@ const CONFIG = {
   tipoPlano: 'receita',
   descricaoPlaceholder: 'Ex: Cliente ABC - NF 456',
   categorias: ['Vendas de Produtos', 'Prestação de Serviços', 'Clientes', 'Rendimentos', 'Aluguéis a Receber', 'Outros'],
-  isolamentoText: 'Estes recebíveis são apenas para simulação/controle nesta aba e não afetam os relatórios do sistema. Salvos apenas neste navegador.',
+  isolamentoText: 'Estes recebíveis são apenas para simulação/controle nesta aba e não afetam os relatórios do sistema. Salvos na sua conta e disponíveis em qualquer computador ou celular.',
 };
 
 export default function ContasAReceber() {

@@ -8,6 +8,11 @@ Arquitetura final:
 
 ## 1. Configuração no painel Vercel
 
+### 1.0 Migração da Projeção de Fluxo de Caixa
+Antes do primeiro acesso à aba **Projeção de Fluxo de Caixa** após esta versão, execute uma vez o arquivo `scripts/projecoes_fluxo_caixa.sql` no SQL Editor do Supabase. Ele cria uma tabela exclusiva para as simulações, separada de movimentações, contas bancárias, planejamento e DRE real.
+
+Para instalações novas, a mesma definição já está incluída em `scripts/supabase_tables.sql`.
+
 ### 1.1 Settings → General → Root Directory
 **DEIXE EM BRANCO** (apague o "frontend" que estava lá). Depois clique em **Save**.
 
