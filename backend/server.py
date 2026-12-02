@@ -4,7 +4,7 @@ from typing import Optional, List
 import uuid
 import time
 from datetime import datetime, timedelta
-from database import get_supabase
+from database import get_supabase, get_supabase_admin
 from auth import hash_password, verify_password, create_access_token, decode_access_token
 from models import (
     UserRegister, UserLogin, Token,
@@ -220,7 +220,7 @@ async def set_user_admin(target_id: str, payload: dict, admin_id: str = Depends(
 @app.get("/api/projecoes")
 async def listar_projecoes(user_id: str = Depends(get_current_user)):
     """Retorna todas as projeções do usuário, substituindo o localStorage."""
-    supabase = get_supabase()
+    supabase = get_supabase_admin()
     result = (
         supabase.table("projecoes_fluxo_caixa")
         .select("chave, dados")
@@ -241,7 +241,7 @@ async def salvar_projecao(payload: ProjecaoUpdate, user_id: str = Depends(get_cu
     if payload.chave not in chaves_validas:
         raise HTTPException(status_code=400, detail="Chave de projeção inválida")
 
-    supabase = get_supabase()
+    supabase = get_supabase_admin()
     result = supabase.table("projecoes_fluxo_caixa").upsert(
         {
             "id": str(uuid.uuid4()),
