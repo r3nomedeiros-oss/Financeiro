@@ -9,7 +9,9 @@ Arquitetura final:
 ## 1. Configuração no painel Vercel
 
 ### 1.0 Migração da Projeção de Fluxo de Caixa
-Antes do primeiro acesso à aba **Projeção de Fluxo de Caixa** após esta versão, execute uma vez o arquivo `scripts/projecoes_fluxo_caixa.sql` no SQL Editor do Supabase. Ele cria uma tabela exclusiva para as simulações, separada de movimentações, contas bancárias, planejamento e DRE real.
+Antes do primeiro acesso à aba **Projeção de Fluxo de Caixa** após esta versão, execute uma vez o arquivo `scripts/projecoes_fluxo_caixa.sql` no SQL Editor do Supabase. Ele cria uma tabela exclusiva para as simulações, separada de movimentações, contas bancárias, planejamento e DRE real, com RLS habilitado.
+
+No Vercel, configure também `SUPABASE_SERVICE_ROLE_KEY` com a chave **service_role** do Supabase. Essa chave deve ficar somente nas variáveis de ambiente do backend; nunca deve ser colocada no frontend ou no repositório.
 
 Para instalações novas, a mesma definição já está incluída em `scripts/supabase_tables.sql`.
 
@@ -28,6 +30,7 @@ Adicione as 5 variáveis abaixo (Production + Preview + Development):
 |---|---|
 | `SUPABASE_URL` | `https://enpvmhcxlcvapplcuwoa.supabase.co` |
 | `SUPABASE_KEY` | `<sua anon key do Supabase>` |
+| `SUPABASE_SERVICE_ROLE_KEY` | `<sua service_role key do Supabase>` |
 | `JWT_SECRET` | `sua_chave_secreta_jwt_financeiro_2025_super_segura` |
 | `JWT_ALGORITHM` | `HS256` |
 | `JWT_EXPIRATION_HOURS` | `24` |

@@ -13,5 +13,8 @@ CREATE TABLE IF NOT EXISTS projecoes_fluxo_caixa (
 CREATE INDEX IF NOT EXISTS idx_projecoes_fluxo_caixa_user_id
     ON projecoes_fluxo_caixa(user_id);
 
+-- O backend usa a chave service_role somente no servidor e é o único acesso permitido.
+ALTER TABLE projecoes_fluxo_caixa ENABLE ROW LEVEL SECURITY;
+
 -- Verificação:
 -- SELECT chave, updated_at FROM projecoes_fluxo_caixa WHERE user_id = 'SEU_USER_ID';

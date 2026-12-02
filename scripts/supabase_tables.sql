@@ -105,6 +105,7 @@ CREATE TABLE IF NOT EXISTS projecoes_fluxo_caixa (
 );
 
 CREATE INDEX idx_projecoes_fluxo_caixa_user_id ON projecoes_fluxo_caixa(user_id);
+ALTER TABLE projecoes_fluxo_caixa ENABLE ROW LEVEL SECURITY;
 
 -- ============================================
 -- DADOS DE EXEMPLO (OPCIONAL)
