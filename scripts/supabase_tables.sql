@@ -92,6 +92,22 @@ CREATE INDEX idx_planejamento_user_id ON planejamento_orcamentario(user_id);
 CREATE INDEX idx_planejamento_periodo ON planejamento_orcamentario(ano, mes);
 
 -- ============================================
+-- 6. PROJEÇÕES DE FLUXO DE CAIXA (SINCRONIZADAS)
+-- ============================================
+
+CREATE TABLE IF NOT EXISTS projecoes_fluxo_caixa (
+    id UUID PRIMARY KEY,
+    user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    chave VARCHAR(100) NOT NULL,
+    dados JSONB NOT NULL DEFAULT '{}'::jsonb,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+    UNIQUE(user_id, chave)
+);
+
+CREATE INDEX idx_projecoes_fluxo_caixa_user_id ON projecoes_fluxo_caixa(user_id);
+ALTER TABLE projecoes_fluxo_caixa ENABLE ROW LEVEL SECURITY;
+
+-- ============================================
 -- DADOS DE EXEMPLO (OPCIONAL)
 -- ============================================
 
@@ -120,10 +136,10 @@ INSERT INTO plano_contas (id, user_id, nome, tipo, categoria) VALUES
 SELECT table_name 
 FROM information_schema.tables 
 WHERE table_schema = 'public' 
-AND table_name IN ('users', 'contas_bancarias', 'plano_contas', 'movimentacoes', 'planejamento_orcamentario')
+AND table_name IN ('users', 'contas_bancarias', 'plano_contas', 'movimentacoes', 'planejamento_orcamentario', 'projecoes_fluxo_caixa')
 ORDER BY table_name;
 
--- Deve retornar 5 tabelas
+-- Deve retornar 6 tabelas
 
 -- ============================================
 -- FIM DO SCRIPT

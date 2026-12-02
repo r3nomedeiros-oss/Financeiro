@@ -3,7 +3,7 @@ import { Plus, Trash2, Pencil, Check, X, CalendarDays, Info, Repeat, Search } fr
 import {
   LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
 } from 'recharts';
-import { planoContasAPI } from '../services/api';
+import { planoContasAPI, projecoesAPI } from '../services/api';
 
 const uid = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
 
@@ -82,17 +82,46 @@ export default function ContasSection({ config }) {
   const [ate, setAte] = useState(new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0]);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(storageKey);
-      if (raw) setContas(JSON.parse(raw) || []);
-    } catch (e) { console.error('Erro ao carregar contas:', e); }
-    setCarregado(true);
+    let ativo = true;
+    const carregar = async () => {
+      try {
+        const remoto = (await projecoesAPI.getAll()).data?.[storageKey];
+        if (Array.isArray(remoto)) {
+          if (!ativo) return;
+          setContas(remoto);
+          setCarregado(true);
+          return;
+        }
+      } catch (e) {
+        console.error('Erro ao carregar contas sincronizadas:', e);
+      }
+
+      try {
+        const raw = localStorage.getItem(storageKey);
+        const local = raw ? JSON.parse(raw) : [];
+        if (!ativo) return;
+        setContas(Array.isArray(local) ? local : []);
+        setCarregado(true);
+        if (Array.isArray(local) && local.length > 0) {
+          projecoesAPI.save(storageKey, local).catch((e) => console.error('Erro ao migrar contas:', e));
+        }
+      } catch (e) {
+        console.error('Erro ao carregar contas locais:', e);
+        if (ativo) setCarregado(true);
+      }
+    };
+    carregar();
+    return () => { ativo = false; };
   }, [storageKey]);
 
   useEffect(() => {
     if (!carregado) return;
     try { localStorage.setItem(storageKey, JSON.stringify(contas)); }
-    catch (e) { console.error('Erro ao salvar contas:', e); }
+    catch (e) { console.error('Erro ao salvar cópia local das contas:', e); }
+    const timer = setTimeout(() => {
+      projecoesAPI.save(storageKey, contas).catch((e) => console.error('Erro ao sincronizar contas:', e));
+    }, 350);
+    return () => clearTimeout(timer);
   }, [contas, carregado, storageKey]);
 
   // Preview dos lançamentos que serão gerados na recorrência (data e valor editáveis)

@@ -9,6 +9,7 @@ import ContasAPagar from './ContasAPagar';
 import ContasAReceber from './ContasAReceber';
 import ComparativoContas from './ComparativoContas';
 import DREProjetado from './DREProjetado';
+import { projecoesAPI } from '../services/api';
 
 const STORAGE_KEY = 'projecao_fluxo_caixa_v1';
 
@@ -91,36 +92,62 @@ export default function ProjecaoPage() {
   const [view, setView] = useState('pagar'); // 'pagar' | 'receber' | 'comparativo'
   const renameRef = useRef(null);
 
-  // Carregar do localStorage
+  // Carregar da conta do usuário. O localStorage antigo é usado apenas para
+  // migrar automaticamente dados criados antes da sincronização entre dispositivos.
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const data = JSON.parse(raw);
-        if (data?.cenarios?.length) {
-          setCenarios(data.cenarios);
-          setActiveId(data.activeId && data.cenarios.some(c => c.id === data.activeId) ? data.activeId : data.cenarios[0].id);
+    let ativo = true;
+    const carregar = async () => {
+      try {
+        const remoto = (await projecoesAPI.getAll()).data?.[STORAGE_KEY];
+        if (remoto?.cenarios?.length) {
+          if (!ativo) return;
+          setCenarios(remoto.cenarios);
+          setActiveId(remoto.activeId && remoto.cenarios.some(c => c.id === remoto.activeId) ? remoto.activeId : remoto.cenarios[0].id);
           setCarregado(true);
           return;
         }
+      } catch (e) {
+        console.error('Erro ao carregar projeções sincronizadas:', e);
       }
-    } catch (e) {
-      console.error('Erro ao carregar projeções:', e);
-    }
-    const inicial = novoCenario('Cenário Base');
-    setCenarios([inicial]);
-    setActiveId(inicial.id);
-    setCarregado(true);
+
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const local = raw ? JSON.parse(raw) : null;
+        if (local?.cenarios?.length) {
+          if (!ativo) return;
+          setCenarios(local.cenarios);
+          setActiveId(local.activeId && local.cenarios.some(c => c.id === local.activeId) ? local.activeId : local.cenarios[0].id);
+          setCarregado(true);
+          projecoesAPI.save(STORAGE_KEY, local).catch((e) => console.error('Erro ao migrar projeções:', e));
+          return;
+        }
+      } catch (e) {
+        console.error('Erro ao carregar projeções locais:', e);
+      }
+
+      if (!ativo) return;
+      const inicial = novoCenario('Cenário Base');
+      setCenarios([inicial]);
+      setActiveId(inicial.id);
+      setCarregado(true);
+    };
+    carregar();
+    return () => { ativo = false; };
   }, []);
 
-  // Persistir no localStorage
+  // Persistir na conta do usuário e manter uma cópia local de segurança.
   useEffect(() => {
     if (!carregado) return;
+    const dados = { cenarios, activeId };
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ cenarios, activeId }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(dados));
     } catch (e) {
-      console.error('Erro ao salvar projeções:', e);
+      console.error('Erro ao salvar cópia local das projeções:', e);
     }
+    const timer = setTimeout(() => {
+      projecoesAPI.save(STORAGE_KEY, dados).catch((e) => console.error('Erro ao sincronizar projeções:', e));
+    }, 350);
+    return () => clearTimeout(timer);
   }, [cenarios, activeId, carregado]);
 
   useEffect(() => {
@@ -262,7 +289,7 @@ export default function ProjecaoPage() {
           <Info size={16} className="shrink-0 mt-0.5" />
           <span>
             Esta aba é <strong>independente</strong>. Os valores aqui são apenas simulações e <strong>não afetam</strong> nem
-            leem o DRE, Movimentações ou saldos reais. Os cenários ficam salvos apenas neste navegador.
+            leem o DRE, Movimentações ou saldos reais. Os cenários ficam salvos na sua conta e podem ser acessados em qualquer computador ou celular.
           </span>
         </div>
       </div>

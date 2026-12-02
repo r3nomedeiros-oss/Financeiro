@@ -190,4 +190,10 @@ export const planejamentoAPI = {
   batch: (items) => api.post('/api/planejamento/batch', items),
 };
 
+// PROJEÇÃO DE FLUXO DE CAIXA (persistida por usuário)
+export const projecoesAPI = {
+  getAll: () => api.get('/api/projecoes', { cache: false }),
+  save: (chave, dados) => api.put('/api/projecoes', { chave, dados }),
+};
+
 export default api;

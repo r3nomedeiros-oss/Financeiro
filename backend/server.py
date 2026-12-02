@@ -12,7 +12,7 @@ from models import (
     PlanoContasCreate, PlanoContasUpdate,
     MovimentacaoCreate, MovimentacaoUpdate,
     PlanejamentoCreate, PlanejamentoUpdate,
-    ReorderItem
+    ProjecaoUpdate, ReorderItem
 )
 
 app = FastAPI(title="Sistema Financeiro Industrial")
@@ -187,6 +187,7 @@ async def delete_user(target_id: str, admin_id: str = Depends(require_admin)):
         "planejamento",
         "plano_contas",
         "contas_bancarias",
+        "projecoes_fluxo_caixa",
     ]:
         try:
             supabase.table(tabela).delete().eq("user_id", target_id).execute()
@@ -210,6 +211,50 @@ async def set_user_admin(target_id: str, payload: dict, admin_id: str = Depends(
     
     supabase.table("users").update({"is_admin": is_admin}).eq("id", target_id).execute()
     return {"success": True, "id": target_id, "is_admin": is_admin}
+
+
+# ============================================
+# ROTAS DE PROJEÇÃO DE FLUXO DE CAIXA
+# ============================================
+
+@app.get("/api/projecoes")
+async def listar_projecoes(user_id: str = Depends(get_current_user)):
+    """Retorna todas as projeções do usuário, substituindo o localStorage."""
+    supabase = get_supabase()
+    result = (
+        supabase.table("projecoes_fluxo_caixa")
+        .select("chave, dados")
+        .eq("user_id", user_id)
+        .execute()
+    )
+    return {row["chave"]: row.get("dados") for row in (result.data or [])}
+
+
+@app.put("/api/projecoes")
+async def salvar_projecao(payload: ProjecaoUpdate, user_id: str = Depends(get_current_user)):
+    """Salva uma projeção por chave, isolada pelo usuário autenticado."""
+    chaves_validas = {
+        "projecao_fluxo_caixa_v1",
+        "projecao_contas_pagar_v1",
+        "projecao_contas_receber_v1",
+    }
+    if payload.chave not in chaves_validas:
+        raise HTTPException(status_code=400, detail="Chave de projeção inválida")
+
+    supabase = get_supabase()
+    result = supabase.table("projecoes_fluxo_caixa").upsert(
+        {
+            "id": str(uuid.uuid4()),
+            "user_id": user_id,
+            "chave": payload.chave,
+            "dados": payload.dados,
+            "updated_at": datetime.utcnow().isoformat(),
+        },
+        on_conflict="user_id,chave",
+    ).execute()
+    if not result.data:
+        raise HTTPException(status_code=500, detail="Não foi possível salvar a projeção")
+    return {"success": True, "chave": payload.chave}
 
 # ============================================
 # ROTAS DE CONTAS BANCÁRIAS

@@ -1,5 +1,5 @@
 from pydantic import BaseModel, EmailStr
-from typing import Optional
+from typing import Any, Optional
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -73,6 +73,11 @@ class PlanejamentoCreate(BaseModel):
 
 class PlanejamentoUpdate(BaseModel):
     valor_planejado: Optional[float] = None
+
+# Projeções de fluxo de caixa (dados simulados por usuário)
+class ProjecaoUpdate(BaseModel):
+    chave: str
+    dados: Any
 
 class ReorderItem(BaseModel):
     id: str

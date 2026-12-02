@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { RefreshCw, Info, FileBarChart } from 'lucide-react';
-import { planoContasAPI } from '../services/api';
+import { planoContasAPI, projecoesAPI } from '../services/api';
 
 const KEY_PAGAR = 'projecao_contas_pagar_v1';
 const KEY_RECEBER = 'projecao_contas_receber_v1';
@@ -21,9 +21,16 @@ export default function DREProjetado() {
   const [ano, setAno] = useState('todos');
   const [mes, setMes] = useState('todos');
 
-  const recarregar = () => {
-    setPagar(lerStore(KEY_PAGAR));
-    setReceber(lerStore(KEY_RECEBER));
+  const recarregar = async () => {
+    try {
+      const remoto = (await projecoesAPI.getAll()).data || {};
+      setPagar(Array.isArray(remoto[KEY_PAGAR]) ? remoto[KEY_PAGAR] : lerStore(KEY_PAGAR));
+      setReceber(Array.isArray(remoto[KEY_RECEBER]) ? remoto[KEY_RECEBER] : lerStore(KEY_RECEBER));
+    } catch (e) {
+      console.error('Erro ao carregar projeções sincronizadas:', e);
+      setPagar(lerStore(KEY_PAGAR));
+      setReceber(lerStore(KEY_RECEBER));
+    }
   };
 
   useEffect(() => {
@@ -226,7 +233,7 @@ export default function DREProjetado() {
       <div className="flex items-start gap-2 text-xs text-gray-400">
         <Info size={14} className="shrink-0 mt-0.5" />
         <span>
-          Projeção baseada nas abas Contas a Pagar e a Receber (dados deste navegador). Cada lançamento entra no DRE conforme a categoria do Item/Conta selecionado.
+          Projeção baseada nas abas Contas a Pagar e a Receber (dados da sua conta). Cada lançamento entra no DRE conforme a categoria do Item/Conta selecionado.
           Não afeta o DRE real do sistema. Use "Atualizar" após adicionar lançamentos em outra aba.
         </span>
       </div>
